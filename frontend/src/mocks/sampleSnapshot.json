@@ -1,0 +1,30 @@
+{
+  "project_name": "sample_ecommerce",
+  "created_at": "2026-12-22T10:30:00Z",
+  "nodes": [
+    { "id": "frontend.checkout", "name": "checkout.py", "node_type": "module", "layer": "frontend", "file_path": "frontend/checkout.py", "metadata": {} },
+    { "id": "api.routes", "name": "routes.py", "node_type": "module", "layer": "api", "file_path": "api/routes.py", "metadata": {} },
+    { "id": "services.order_service", "name": "order_service.py", "node_type": "service", "layer": "services", "file_path": "services/order_service.py", "metadata": {} },
+    { "id": "services.payment_service", "name": "payment_service.py", "node_type": "service", "layer": "services", "file_path": "services/payment_service.py", "metadata": {} },
+    { "id": "repositories.user_repo", "name": "user_repo.py", "node_type": "module", "layer": "repositories", "file_path": "repositories/user_repo.py", "metadata": {} },
+    { "id": "models.db_models", "name": "db_models.py", "node_type": "module", "layer": "models", "file_path": "models/db_models.py", "metadata": {} },
+    { "id": "external:pydantic", "name": "pydantic", "node_type": "external", "file_path": null, "metadata": { "package": "pydantic" } }
+  ],
+  "edges": [
+    { "source_id": "frontend.checkout", "target_id": "api.routes", "relation_type": "imports", "evidences": [{ "source_type": "code", "observed_value": "from api.routes import CheckoutRoutes", "file_path": "frontend/checkout.py", "line_number": 7, "confidence": 1, "timestamp": "2026-12-22T10:30:00Z" }] },
+    { "source_id": "frontend.checkout", "target_id": "models.db_models", "relation_type": "imports", "evidences": [{ "source_type": "code", "observed_value": "from models.db_models import User", "file_path": "frontend/checkout.py", "line_number": 8, "confidence": 1, "timestamp": "2026-12-22T10:30:00Z" }] },
+    { "source_id": "api.routes", "target_id": "services.payment_service", "relation_type": "imports", "evidences": [{ "source_type": "code", "observed_value": "from services.payment_service import PaymentService", "file_path": "api/routes.py", "line_number": 8, "confidence": 1, "timestamp": "2026-12-22T10:30:00Z" }] },
+    { "source_id": "api.routes", "target_id": "repositories.user_repo", "relation_type": "imports", "evidences": [{ "source_type": "code", "observed_value": "from repositories.user_repo import UserRepository", "file_path": "api/routes.py", "line_number": 7, "confidence": 1, "timestamp": "2026-12-22T10:30:00Z" }] },
+    { "source_id": "services.order_service", "target_id": "services.payment_service", "relation_type": "imports", "evidences": [{ "source_type": "code", "observed_value": "from services.payment_service import PaymentService", "file_path": "services/order_service.py", "line_number": 10, "confidence": 1, "timestamp": "2026-12-22T10:30:00Z" }] },
+    { "source_id": "services.payment_service", "target_id": "services.order_service", "relation_type": "imports", "evidences": [{ "source_type": "code", "observed_value": "from services.order_service import OrderService", "file_path": "services/payment_service.py", "line_number": 7, "confidence": 1, "timestamp": "2026-12-22T10:30:00Z" }] },
+    { "source_id": "services.order_service", "target_id": "repositories.user_repo", "relation_type": "imports", "evidences": [{ "source_type": "code", "observed_value": "from repositories.user_repo import UserRepository", "file_path": "services/order_service.py", "line_number": 8, "confidence": 1, "timestamp": "2026-12-22T10:30:00Z" }] },
+    { "source_id": "repositories.user_repo", "target_id": "models.db_models", "relation_type": "imports", "evidences": [{ "source_type": "code", "observed_value": "from models.db_models import User", "file_path": "repositories/user_repo.py", "line_number": 7, "confidence": 1, "timestamp": "2026-12-22T10:30:00Z" }] },
+    { "source_id": "models.db_models", "target_id": "external:pydantic", "relation_type": "imports", "evidences": [{ "source_type": "code", "observed_value": "from pydantic import BaseModel", "file_path": "models/db_models.py", "line_number": 7, "confidence": 1, "timestamp": "2026-12-22T10:30:00Z" }] }
+  ],
+  "violations": [
+    { "rule_id": "frontend-no-models", "severity": "critical", "message": "Frontend must not import database models directly.", "source_id": "frontend.checkout", "target_id": "models.db_models", "evidences": [{ "source_type": "code", "observed_value": "from models.db_models import User", "file_path": "frontend/checkout.py", "line_number": 8, "rule_id": "frontend-no-models", "confidence": 1, "timestamp": "2026-12-22T10:30:00Z" }] },
+    { "rule_id": "api-no-repositories", "severity": "critical", "message": "API must not bypass services to access repositories directly.", "source_id": "api.routes", "target_id": "repositories.user_repo", "evidences": [{ "source_type": "code", "observed_value": "from repositories.user_repo import UserRepository", "file_path": "api/routes.py", "line_number": 7, "rule_id": "api-no-repositories", "confidence": 1, "timestamp": "2026-12-22T10:30:00Z" }] }
+  ],
+  "cycles": [["services.order_service", "services.payment_service"]],
+  "summary": { "node_count": 7, "edge_count": 9, "violation_count": 2, "cycle_count": 1 }
+}

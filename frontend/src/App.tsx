@@ -5,6 +5,7 @@ import { ArchitectureCanvas } from './components/ArchitectureCanvas'
 import { InspectorPanel } from './components/InspectorPanel'
 import { TopBar } from './components/TopBar'
 import { ViolationsDrawer } from './components/ViolationsDrawer'
+import { GraphOutline } from './components/GraphOutline'
 import type { ArchitectureEdge, ArchitectureNode, ArchitectureSnapshot, Violation } from './types/architecture'
 import './styles.css'
 
@@ -18,6 +19,10 @@ export default function App() {
   const [impactLoading, setImpactLoading] = useState(false)
   const [scanning, setScanning] = useState(false)
   const [notice, setNotice] = useState('Snapshot loaded from local demo data.')
+  const [leftSidebarOpen, setLeftSidebarOpen] = useState(true)
+  const [rightSidebarOpen, setRightSidebarOpen] = useState(true)
+  const [findingsOpen, setFindingsOpen] = useState(true)
+  const [theme, setTheme] = useState<'dark' | 'light'>('light')
 
   useEffect(() => {
     void getSnapshot().then(setSnapshot)
@@ -36,7 +41,7 @@ export default function App() {
       setSelectedEdge(null)
       setSelectedViolationId(null)
       setImpactIds(null)
-      setNotice(`Demo snapshot loaded for ${nextSnapshot.project_name}. Live scanning will connect in step 9.`)
+      setNotice(`Temporary sample data loaded for ${nextSnapshot.project_name}. Live scanning will be available when the FastAPI endpoints are ready.`)
     } catch {
       setNotice('Could not load the demo snapshot. Check the project path and try again.')
     } finally {
@@ -89,14 +94,23 @@ export default function App() {
 
   return (
     <ReactFlowProvider>
-      <div className="app-shell">
+      <div className="app-shell" data-theme={theme}>
         <a className="skip-link" href="#architecture-map">Skip to architecture map</a>
-        <TopBar snapshot={snapshot} showExternal={showExternal} scanning={scanning} onShowExternalChange={setShowExternal} onScan={handleScan} />
+        <TopBar snapshot={snapshot} scanning={scanning} leftSidebarOpen={leftSidebarOpen} rightSidebarOpen={rightSidebarOpen} onToggleLeftSidebar={() => setLeftSidebarOpen((open) => !open)} onToggleRightSidebar={() => setRightSidebarOpen((open) => !open)} onScan={handleScan} theme={theme} onToggleTheme={() => setTheme((current) => current === 'dark' ? 'light' : 'dark')} />
         <main className="workspace">
+          {leftSidebarOpen && (
+            <GraphOutline
+              nodes={snapshot.nodes}
+              selectedNodeId={selectedNodeId}
+              showExternal={showExternal}
+              onSelectNode={handleNodeSelect}
+              onShowExternalChange={setShowExternal}
+            />
+          )}
           <div className="workspace-main">
             <section className="map-panel panel-shell" aria-labelledby="map-title">
               <div className="map-heading">
-                <div className="map-title-group"><div className="map-title-icon" aria-hidden="true">⌘</div><div><p className="eyebrow">DEPENDENCY GRAPH <span className="live-indicator"><i /> LIVE VIEW</span></p><h2 id="map-title">Architecture map</h2></div></div>
+                <div className="map-title-group"><div className="map-title-icon" aria-hidden="true">⌘</div><div><p className="eyebrow">DEPENDENCY GRAPH <span className="live-indicator"><i /> LOCAL SNAPSHOT</span></p><h2 id="map-title">Architecture map</h2></div></div>
                 <div className="map-heading-right"><span className="layout-label"><i aria-hidden="true">⊞</i> Layered layout</span><span className="map-version">v0.1 <b>·</b> local</span></div>
               </div>
               <div id="architecture-map" className="map-canvas">
@@ -118,18 +132,24 @@ export default function App() {
                 <div className="map-hint"><span>Click a node</span><i>·</i> inspect details <i>·</i> <kbd>Scroll</kbd> to zoom</div>
               </div>
             </section>
-            <ViolationsDrawer snapshot={snapshot} selectedViolationId={selectedViolationId} onSelect={handleViolationSelect} />
+            <ViolationsDrawer snapshot={snapshot} selectedViolationId={selectedViolationId} isOpen={findingsOpen} onSelect={handleViolationSelect} onToggle={() => setFindingsOpen((open) => !open)}/>
           </div>
-          <InspectorPanel
-            snapshot={snapshot}
-            node={selectedNode}
-            edge={selectedEdge}
-            violation={selectedViolation}
-            impactIds={impactIds}
-            impactLoading={impactLoading}
-            onShowImpact={handleShowImpact}
-            onClearImpact={() => { setImpactIds(null); setNotice('Impact highlighting cleared.') }}
-          />
+
+          {rightSidebarOpen && (
+            <InspectorPanel
+              snapshot={snapshot}
+              node={selectedNode}
+              edge={selectedEdge}
+              violation={selectedViolation}
+              impactIds={impactIds}
+              impactLoading={impactLoading}
+              onShowImpact={handleShowImpact}
+              onClearImpact={() => {
+                setImpactIds(null)
+                setNotice('Impact highlighting cleared.')
+              }}
+            />
+          )}
         </main>
         <footer className="app-footer"><span className="footer-brand"><b>ORTHYN</b> <i>ARCHITECTURE INTELLIGENCE</i></span><span className="footer-note" role="status" aria-live="polite">{notice}</span><span className="footer-right"><span className="footer-lock">⌑</span> Your code stays local</span></footer>
       </div>

@@ -444,8 +444,8 @@ body {
   position: relative;
   z-index: 30;
   min-height: 56px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(280px, 360px) auto;
+  display: flex;
+  justify-content: space-between;
   align-items: center;
   gap: 20px;
   padding: 0 20px;
@@ -465,6 +465,7 @@ body {
 }
 
 .stitch-topbar__identity {
+  flex: 1 1 auto;
   gap: 18px;
 }
 
@@ -490,6 +491,15 @@ body {
   font-weight: 700;
 }
 
+.stitch-topbar__brand-mark svg {
+  width: 17px;
+  height: 17px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+
 .stitch-topbar__brand strong {
   font-size: 16px;
   letter-spacing: -0.03em;
@@ -505,6 +515,49 @@ body {
   font-family: "JetBrains Mono", "Cascadia Code", monospace;
   font-size: 12px;
   text-overflow: ellipsis;
+}
+
+.stitch-topbar__path {
+  width: clamp(180px, 20vw, 250px);
+  min-width: 0;
+  height: 34px;
+  display: flex;
+  flex: 0 1 250px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 9px;
+  border: 1px solid #494454;
+  border-radius: 8px;
+  color: #958ea0;
+  background: #121316;
+}
+
+.stitch-topbar__path svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+
+.stitch-topbar__path input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  color: #cbc3d7;
+  background: transparent;
+  font-family: "JetBrains Mono", "Cascadia Code", monospace;
+  font-size: 11px;
+  text-overflow: ellipsis;
+}
+
+.stitch-topbar__path:focus-within {
+  border-color: #a078ff;
+  box-shadow: 0 0 0 2px rgb(160 120 255 / 18%);
 }
 
 .stitch-topbar__nav {
@@ -561,26 +614,6 @@ body {
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 8px;
-}
-
-.stitch-topbar__scan input {
-  width: 100%;
-  min-width: 0;
-  height: 34px;
-  padding: 0 11px;
-  border: 1px solid #494454;
-  border-radius: 8px;
-  outline: none;
-  color: #cbc3d7;
-  background: #121316;
-  font-family: "JetBrains Mono", "Cascadia Code", monospace;
-  font-size: 11px;
-}
-
-.stitch-topbar__scan input:focus {
-  border-color: #a078ff;
-  box-shadow: 0 0 0 2px rgb(160 120 255 / 18%);
 }
 
 .stitch-topbar__scan button {
@@ -601,6 +634,15 @@ body {
   transition: background-color 150ms ease;
 }
 
+.stitch-topbar__scan button svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
 .stitch-topbar__scan button:hover:not(:disabled) {
   background: #d0bcff;
 }
@@ -611,8 +653,17 @@ body {
 }
 
 .stitch-topbar__actions {
+  flex: 0 0 auto;
   justify-content: flex-end;
   gap: 9px;
+}
+
+.stitch-topbar__icon-actions {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  padding-left: 4px;
+  border-left: 1px solid #494454;
 }
 
 .stitch-topbar__demo {
@@ -637,7 +688,6 @@ body {
 
 @media (max-width: 1150px) {
   .stitch-topbar {
-    grid-template-columns: minmax(0, 1fr) minmax(240px, 320px) auto;
     gap: 12px;
     padding-inline: 14px;
   }
@@ -654,6 +704,10 @@ body {
     font-size: 12px;
   }
 
+  .stitch-topbar__path {
+    flex-basis: 190px;
+  }
+
   .workspace:has(> .inspector) {
     grid-template-columns: minmax(0, 1fr) 300px;
   }
@@ -661,14 +715,13 @@ body {
 
 @media (max-width: 900px) {
   .stitch-topbar {
-    grid-template-columns: minmax(0, 1fr) auto;
+    flex-wrap: wrap;
     gap: 8px 12px;
     padding-block: 8px;
   }
 
   .stitch-topbar__identity {
-    grid-column: 1;
-    grid-row: 1;
+    flex: 1 1 auto;
   }
 
   .stitch-topbar__nav {
@@ -676,13 +729,25 @@ body {
   }
 
   .stitch-topbar__actions {
-    grid-column: 2;
-    grid-row: 1;
+    flex: 0 0 auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .stitch-topbar__identity {
+    flex-basis: 100%;
+  }
+
+  .stitch-topbar__actions {
+    width: 100%;
+  }
+
+  .stitch-topbar__demo {
+    display: none;
   }
 
   .stitch-topbar__scan {
-    grid-column: 1 / -1;
-    grid-row: 2;
+    margin-left: auto;
   }
 }
 
@@ -699,17 +764,14 @@ body {
     gap: 6px;
   }
 
-  .stitch-topbar__project {
-    max-width: 115px;
+  .stitch-topbar__path {
+    flex: 1 1 130px;
+    width: auto;
   }
 
   .stitch-topbar__demo {
     padding-inline: 6px;
     font-size: 8px;
-  }
-
-  .stitch-topbar__scan button {
-    padding-inline: 9px;
   }
 
   .workspace:has(> .inspector) {
@@ -1101,7 +1163,35 @@ body,
   cursor: pointer;
 }
 
-.stitch-topbar__theme-button:hover {
+.stitch-topbar__theme-button svg,
+.stitch-topbar__utility-button svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+.stitch-topbar__utility-button {
+  width: 32px;
+  height: 32px;
+  display: inline-grid;
+  flex: 0 0 32px;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: #cbc3d7;
+  background: transparent;
+  cursor: pointer;
+  transition:
+    color 150ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.stitch-topbar__theme-button:hover,
+.stitch-topbar__utility-button:hover {
   border-color: #494454;
   color: #d0bcff;
   background: #292a2d;
@@ -1151,9 +1241,12 @@ body,
 
 .app-shell[data-theme="light"] .stitch-topbar__brand,
 .app-shell[data-theme="light"] .stitch-topbar__nav a,
-.app-shell[data-theme="light"] .stitch-topbar__project,
+.app-shell[data-theme="light"] .stitch-topbar__path,
+.app-shell[data-theme="light"] .stitch-topbar__path input,
+.app-shell[data-theme="light"] .stitch-topbar__icon-actions,
 .app-shell[data-theme="light"] .stitch-topbar__panel-button,
-.app-shell[data-theme="light"] .stitch-topbar__theme-button {
+.app-shell[data-theme="light"] .stitch-topbar__theme-button,
+.app-shell[data-theme="light"] .stitch-topbar__utility-button {
   color: #51485d;
 }
 
@@ -1175,16 +1268,26 @@ body,
 
 .app-shell[data-theme="light"] .stitch-topbar__panel-button:hover,
 .app-shell[data-theme="light"] .stitch-topbar__panel-button[aria-expanded="true"],
-.app-shell[data-theme="light"] .stitch-topbar__theme-button:hover {
+.app-shell[data-theme="light"] .stitch-topbar__theme-button:hover,
+.app-shell[data-theme="light"] .stitch-topbar__utility-button:hover {
   border-color: #d8d1e0;
   color: #6d3bd7;
   background: #eee7fa;
 }
 
-.app-shell[data-theme="light"] .stitch-topbar__scan input {
+.app-shell[data-theme="light"] .stitch-topbar__path {
   border-color: #d8d1e0;
-  color: #211c29;
+  color: #776e80;
   background: #ffffff;
+}
+
+.app-shell[data-theme="light"] .stitch-topbar__path input {
+  color: #211c29;
+  background: transparent;
+}
+
+.app-shell[data-theme="light"] .stitch-topbar__icon-actions {
+  border-color: #d8d1e0;
 }
 
 .app-shell[data-theme="light"] .map-panel,

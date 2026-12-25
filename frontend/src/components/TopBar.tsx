@@ -4,8 +4,8 @@ import type { ArchitectureSnapshot } from '../types/architecture'
 interface TopBarProps {
   snapshot: ArchitectureSnapshot
   scanning: boolean
-  activePage: 'graph' | 'findings'
-  onNavigate: (page: 'graph' | 'findings') => void
+  activePage: 'graph' | 'findings' | 'rules'
+  onNavigate: (page: 'graph' | 'findings' | 'rules') => void
   leftSidebarOpen: boolean
   rightSidebarOpen: boolean
   theme: 'dark' | 'light'
@@ -98,7 +98,17 @@ export function TopBar({
           >
             Findings
           </a>
-          <a href="#violations-title">Rules</a>
+          <a
+            className={activePage === 'rules' ? 'is-active' : undefined}
+            href="#rules-page"
+            aria-current={activePage === 'rules' ? 'page' : undefined}
+            onClick={(event) => {
+              event.preventDefault()
+              onNavigate('rules')
+            }}
+          >
+            Rules
+          </a>
         </nav>
       </div>
 

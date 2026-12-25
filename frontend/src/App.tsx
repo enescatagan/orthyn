@@ -7,6 +7,7 @@ import { TopBar } from './components/TopBar'
 import { ViolationsDrawer } from './components/ViolationsDrawer'
 import { GraphOutline } from './components/GraphOutline'
 import { FindingsPage } from './components/FindingsPage'
+import { RulesPage } from './components/RulesPage'
 import type { ArchitectureEdge, ArchitectureNode, ArchitectureSnapshot, Violation } from './types/architecture'
 import './styles.css'
 
@@ -24,7 +25,7 @@ export default function App() {
   const [rightSidebarOpen, setRightSidebarOpen] = useState(true)
   const [findingsOpen, setFindingsOpen] = useState(true)
   const [theme, setTheme] = useState<'dark' | 'light'>('light')
-  const [activePage, setActivePage] = useState<'graph' | 'findings'>('graph')
+  const [activePage, setActivePage] = useState<'graph' | 'findings' | 'rules'>('graph')
 
   useEffect(() => {
     void getSnapshot().then(setSnapshot)
@@ -97,17 +98,19 @@ export default function App() {
   return (
     <ReactFlowProvider>
       <div className="app-shell" data-theme={theme}>
-        <a className="skip-link" href={activePage === 'findings' ? '#findings-page' : '#architecture-map'}>
+        <a className="skip-link" href={activePage === 'findings' ? '#findings-page' : activePage === 'rules' ? '#rules-page' : '#architecture-map'}>
           Skip to current page content
         </a>
         <TopBar snapshot={snapshot} scanning={scanning} activePage={activePage} onNavigate={setActivePage} leftSidebarOpen={leftSidebarOpen} rightSidebarOpen={rightSidebarOpen} onToggleLeftSidebar={() => setLeftSidebarOpen((open) => !open)} onToggleRightSidebar={() => setRightSidebarOpen((open) => !open)} onScan={handleScan} theme={theme} onToggleTheme={() => setTheme((current) => current === 'dark' ? 'light' : 'dark')} />
-        <main className={`workspace${activePage === 'findings' ? ' findings-view' : ''}`}>
+        <main className={`workspace${activePage === 'findings' ? ' findings-view' : activePage === 'rules' ? ' rules-view' : ''}`}>
           {activePage === 'findings' ? (
             <FindingsPage
               snapshot={snapshot}
               selectedViolationId={selectedViolationId}
               onSelectViolation={handleViolationSelect}
             />
+          ) : activePage === 'rules' ? (
+            <RulesPage snapshot={snapshot} />
           ) : (
             <>
           {leftSidebarOpen && (

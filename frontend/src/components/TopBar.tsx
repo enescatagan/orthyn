@@ -4,6 +4,8 @@ import type { ArchitectureSnapshot } from '../types/architecture'
 interface TopBarProps {
   snapshot: ArchitectureSnapshot
   scanning: boolean
+  activePage: 'graph' | 'findings'
+  onNavigate: (page: 'graph' | 'findings') => void
   leftSidebarOpen: boolean
   rightSidebarOpen: boolean
   theme: 'dark' | 'light'
@@ -15,6 +17,8 @@ interface TopBarProps {
 
 export function TopBar({
   scanning,
+  activePage,
+  onNavigate,
   leftSidebarOpen,
   rightSidebarOpen,
   theme,
@@ -72,8 +76,28 @@ export function TopBar({
         </label>
 
         <nav className="stitch-topbar__nav" aria-label="Main navigation">
-          <a className="is-active" href="#architecture-map">Graph</a>
-          <a href="#violations-title">Findings</a>
+          <a
+            className={activePage === 'graph' ? 'is-active' : undefined}
+            href="#architecture-map"
+            aria-current={activePage === 'graph' ? 'page' : undefined}
+            onClick={(event) => {
+              event.preventDefault()
+              onNavigate('graph')
+            }}
+          >
+            Graph
+          </a>
+          <a
+            className={activePage === 'findings' ? 'is-active' : undefined}
+            href="#findings-page"
+            aria-current={activePage === 'findings' ? 'page' : undefined}
+            onClick={(event) => {
+              event.preventDefault()
+              onNavigate('findings')
+            }}
+          >
+            Findings
+          </a>
           <a href="#violations-title">Rules</a>
         </nav>
       </div>

@@ -73,7 +73,7 @@ export function TopBar({
           onChange={(event) => setProjectPath(event.target.value)}
         />
         <button type="submit" disabled={scanning || !projectPath.trim()}>
-          <span aria-hidden="true">{scanning ? '◌' : '⌁'}</span>
+          {scanning ? <span className="scan-spinner" aria-hidden="true" /> : <span aria-hidden="true">↗</span>}
           {scanning ? 'Scanning…' : 'Scan project'}
         </button>
       </form>

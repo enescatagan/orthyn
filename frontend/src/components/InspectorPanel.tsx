@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { ArchitectureEdge, ArchitectureNode, ArchitectureSnapshot, Violation } from '../types/architecture'
 
 interface InspectorPanelProps {
@@ -28,12 +29,28 @@ function EvidenceList({ violation, edge }: { violation: Violation | null; edge: 
 }
 
 export function InspectorPanel({ snapshot, node, edge, violation, impactIds, impactLoading, onShowImpact, onClearImpact }: InspectorPanelProps) {
+  const [collapsed, setCollapsed] = useState(false)
   const selectedNode = node ?? (edge ? snapshot.nodes.find((item) => item.id === edge.source_id) ?? null : null)
   return (
-    <aside className="inspector panel-shell" aria-label="Selection inspector">
+    <aside className={`inspector panel-shell${collapsed ? ' is-collapsed' : ''}`} aria-label="Selection inspector">
       <div className="panel-heading">
-        <div><p className="eyebrow">DETAILS</p><h2>Inspector</h2></div>
-        <span className="panel-icon" aria-hidden="true">◧</span>
+        <div className="inspector-heading-copy"><p className="eyebrow">DETAILS</p><h2>Inspector</h2></div>
+        <button
+          className="panel-icon inspector-collapse-toggle"
+          type="button"
+          aria-label={collapsed ? 'Expand inspector' : 'Collapse inspector'}
+          aria-expanded={!collapsed}
+          title={collapsed ? 'Expand inspector' : 'Collapse inspector'}
+          onClick={() => setCollapsed((current) => !current)}
+        >
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            {collapsed ? (
+              <path d="M4 4h5v1.5H6.56l3.1 3.1-1.06 1.06-3.1-3.1V9H4V4Zm12 12h-5v-1.5h2.44l-3.1-3.1 1.06-1.06 3.1 3.1V11H16v5Z" fill="currentColor" />
+            ) : (
+              <path d="M4 5.25A1.25 1.25 0 0 1 5.25 4h9.5A1.25 1.25 0 0 1 16 5.25v9.5A1.25 1.25 0 0 1 14.75 16h-9.5A1.25 1.25 0 0 1 4 14.75v-9.5Zm1.5.25v9h9v-9h-9ZM7 8.75h6v1.5H7v-1.5Z" fill="currentColor" />
+            )}
+          </svg>
+        </button>
       </div>
       {!node && !edge ? (
         <div className="inspector-empty">
@@ -42,7 +59,7 @@ export function InspectorPanel({ snapshot, node, edge, violation, impactIds, imp
           <p>Explore dependencies and evidence from the architecture map.</p>
         </div>
       ) : (
-        <div className="inspector-content">
+        <div className="inspector-content" aria-hidden={collapsed}>
           {violation && <div className="violation-callout"><span className="severity-pill">{violation.severity}</span><strong>{violation.rule_id}</strong><p>{violation.message}</p></div>}
           {selectedNode && <>
             <section className="detail-section">
@@ -54,8 +71,8 @@ export function InspectorPanel({ snapshot, node, edge, violation, impactIds, imp
                 <div><dt>Type</dt><dd>{selectedNode.node_type}</dd></div>
                 <div className="detail-wide"><dt>Source file</dt><dd className="source-path">{selectedNode.file_path ?? 'External dependency'}</dd></div>
               </dl>
-              {node && <button className="impact-button" type="button" onClick={() => impactIds ? onClearImpact() : onShowImpact(node.id)} disabled={impactLoading}>
-                <span aria-hidden="true">{impactLoading ? '◌' : impactIds ? '×' : '◎'}</span>
+              {node && <button className="impact-button" type="button" onClick={() => impactIds ? onClearImpact() : onShowImpact(node.id)} disabled={collapsed || impactLoading}>
+                {impactLoading ? <span className="scan-spinner impact-spinner" aria-hidden="true" /> : <span aria-hidden="true">{impactIds ? '×' : '◎'}</span>}
                 {impactLoading ? 'Calculating impact…' : impactIds ? 'Clear impact view' : 'Show impact analysis'}
               </button>}
               {impactIds && <p className="impact-result"><b>{impactIds.filter((id) => id !== selectedNode?.id).length}</b> upstream components may be affected.</p>}
@@ -69,7 +86,7 @@ export function InspectorPanel({ snapshot, node, edge, violation, impactIds, imp
           {(violation || edge) && <section className="detail-section evidence-section"><p className="section-label">EVIDENCE <span>{(violation?.evidences ?? edge?.evidences ?? []).length}</span></p><EvidenceList violation={violation} edge={edge} /></section>}
         </div>
       )}
-      <div className="inspector-footer"><span className="footer-shield">◇</span><span>Evidence-backed · Local-first</span></div>
+      <div className="inspector-footer" aria-hidden={collapsed}><span className="footer-shield">◇</span><span>Evidence-backed · Local-first</span></div>
     </aside>
   )
 }

@@ -64,8 +64,7 @@ export function ViolationsDrawer({
         </div>
       </div>
 
-      {isOpen && (
-        <>
+      <div className={`drawer-body${isOpen ? '' : ' is-collapsed'}`} aria-hidden={!isOpen}>
           {violations.length > 0 ? (
             <div className="violation-list">
               {violations.map((violation) => {
@@ -79,6 +78,7 @@ export function ViolationsDrawer({
                     key={violation.rule_id}
                     type="button"
                     aria-pressed={active}
+                    disabled={!isOpen}
                     onClick={() => onSelect(violation)}
                   >
                     <span
@@ -121,8 +121,7 @@ export function ViolationsDrawer({
             <span><i /> Deterministic analysis</span>
             <span>Showing {violations.length} findings</span>
           </div>
-        </>
-      )}
+      </div>
     </section>
   )
 }

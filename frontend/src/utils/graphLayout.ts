@@ -14,6 +14,8 @@ export interface ArchitectureNodeData extends Record<string, unknown> {
   cycle: boolean
   impacted: boolean
   dimmed: boolean
+  motionDelayMs: number
+  selected: boolean
 }
 
 export interface ArchitectureEdgeData extends Record<string, unknown> {
@@ -79,7 +81,7 @@ export function createGraphLayout(
     laneY += NODE_HEIGHT + 42
   }
 
-  const nodes = visibleNodes.map((node) => {
+  const nodes = visibleNodes.map((node, index) => {
     const position = positions.get(node.id) ?? { x: 0, y: 0 }
     const laneNodes = visibleNodes.filter((item) => (item.layer ?? 'unassigned') === (node.layer ?? 'unassigned'))
     const laneWidth = laneNodes.reduce((width, item) => {
@@ -100,6 +102,8 @@ export function createGraphLayout(
         cycle: cycleIds.has(node.id),
         impacted,
         dimmed: dimImpact && !impacted && !cycleIds.has(node.id),
+        motionDelayMs: index * 55,
+        selected: false,
       },
     }
   })

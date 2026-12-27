@@ -26,6 +26,8 @@ export default function App() {
   const [findingsOpen, setFindingsOpen] = useState(true)
   const [theme, setTheme] = useState<'dark' | 'light'>('light')
   const [activePage, setActivePage] = useState<'graph' | 'findings' | 'rules'>('graph')
+  const [activeScanId, setActiveScanId] = useState<string | null>(null)
+  const [snapshotSource, setSnapshotSource] = useState<'demo' | 'live'>('demo')
 
   useEffect(() => {
     void getSnapshot().then(setSnapshot)
@@ -35,18 +37,29 @@ export default function App() {
   const selectedViolation: Violation | null = snapshot?.violations.find((violation) => violation.rule_id === selectedViolationId) ?? null
   const dimImpact = impactIds !== null
 
-  async function handleScan(path: string) {
+   async function handleScan(path: string) {
     setScanning(true)
+
     try {
-      const nextSnapshot = await scanProject(path)
-      setSnapshot(nextSnapshot)
+      const result = await scanProject(path)
+
+      setSnapshot(result.snapshot)
+      setActiveScanId(result.scanId)
+      setSnapshotSource(result.source)
       setSelectedNodeId(null)
       setSelectedEdge(null)
       setSelectedViolationId(null)
       setImpactIds(null)
-      setNotice(`Temporary sample data loaded for ${nextSnapshot.project_name}. Live scanning will be available when the FastAPI endpoints are ready.`)
-    } catch {
-      setNotice('Could not load the demo snapshot. Check the project path and try again.')
+      setNotice(
+        result.source === 'live'
+          ? `Live scan completed for ${result.snapshot.project_name}.`
+          : `Demo snapshot loaded for ${result.snapshot.project_name}.`,
+      )
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : 'The scan could not be completed.'
+
+      setNotice(`Scan failed: ${message}`)
     } finally {
       setScanning(false)
     }
@@ -54,10 +67,20 @@ export default function App() {
 
   async function handleShowImpact(nodeId: string) {
     setImpactLoading(true)
+
     try {
-      const response = await getImpact(nodeId)
+      const response = await getImpact(activeScanId, nodeId)
       setImpactIds([nodeId, ...response.impacted_nodes])
-      setNotice(`Impact analysis: ${response.impact_count} upstream components may be affected.`)
+      setNotice(
+        `Impact analysis: ${response.impact_count} upstream components may be affected.`,
+      )
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : 'Impact analysis could not be completed.'
+
+      setNotice(`Impact analysis failed: ${message}`)
     } finally {
       setImpactLoading(false)
     }
@@ -101,7 +124,7 @@ export default function App() {
         <a className="skip-link" href={activePage === 'findings' ? '#findings-page' : activePage === 'rules' ? '#rules-page' : '#architecture-map'}>
           Skip to current page content
         </a>
-        <TopBar snapshot={snapshot} scanning={scanning} activePage={activePage} onNavigate={setActivePage} leftSidebarOpen={leftSidebarOpen} rightSidebarOpen={rightSidebarOpen} onToggleLeftSidebar={() => setLeftSidebarOpen((open) => !open)} onToggleRightSidebar={() => setRightSidebarOpen((open) => !open)} onScan={handleScan} theme={theme} onToggleTheme={() => setTheme((current) => current === 'dark' ? 'light' : 'dark')} />
+        <TopBar snapshot={snapshot} snapshotSource={snapshotSource} scanning={scanning} activePage={activePage} onNavigate={setActivePage} leftSidebarOpen={leftSidebarOpen} rightSidebarOpen={rightSidebarOpen} onToggleLeftSidebar={() => setLeftSidebarOpen((open) => !open)} onToggleRightSidebar={() => setRightSidebarOpen((open) => !open)} onScan={handleScan} theme={theme} onToggleTheme={() => setTheme((current) => (current === 'dark' ? 'light' : 'dark'))}/>
         <main className={`workspace${activePage === 'findings' ? ' findings-view' : activePage === 'rules' ? ' rules-view' : ''}`}>
           {activePage === 'findings' ? (
             <FindingsPage

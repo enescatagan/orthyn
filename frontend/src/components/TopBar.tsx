@@ -5,6 +5,7 @@ interface TopBarProps {
   snapshot: ArchitectureSnapshot
   scanning: boolean
   activePage: 'graph' | 'findings' | 'rules'
+  snapshotSource: 'demo' | 'live'
   onNavigate: (page: 'graph' | 'findings' | 'rules') => void
   leftSidebarOpen: boolean
   rightSidebarOpen: boolean
@@ -17,6 +18,7 @@ interface TopBarProps {
 
 export function TopBar({
   snapshot,
+  snapshotSource,
   scanning,
   activePage,
   leftSidebarOpen,
@@ -142,7 +144,9 @@ export function TopBar({
       </dl>
 
       <div className="stitch-topbar__actions">
-        <span className="stitch-topbar__demo">DEMO SNAPSHOT</span>
+        <span className="stitch-topbar__demo">
+          {snapshotSource === 'live' ? 'LIVE SNAPSHOT' : 'DEMO SNAPSHOT'}
+        </span>
         <form className="stitch-topbar__scan" onSubmit={handleSubmit}>
           <button type="submit" disabled={scanning || !projectPath.trim()}>
             {scanning ? (

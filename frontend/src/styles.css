@@ -3498,3 +3498,106 @@ body,
     height: 46px;
   }
 }
+
+.stitch-topbar__kpis {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+}
+
+.stitch-topbar__kpi {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 5px 8px;
+  border: 1px solid #494454;
+  border-radius: 7px;
+  background: rgb(41 42 45 / 68%);
+  white-space: nowrap;
+}
+
+.stitch-topbar__kpi dt {
+  color: #aaa2b5;
+  font-size: 9px;
+  font-weight: 500;
+}
+
+.stitch-topbar__kpi dd {
+  margin: 0;
+  color: #e3e2e6;
+  font: 600 11px "JetBrains Mono", "Cascadia Code", monospace;
+}
+
+.stitch-topbar__kpi--alert {
+  border-color: rgb(255 180 171 / 35%);
+  background: rgb(147 0 10 / 18%);
+}
+
+.stitch-topbar__kpi--alert dt,
+.stitch-topbar__kpi--alert dd {
+  color: #ffb4ab;
+}
+
+.app-shell[data-theme="light"] .stitch-topbar__kpi {
+  border-color: #d8d1e0;
+  background: #ffffff;
+}
+
+.app-shell[data-theme="light"] .stitch-topbar__kpi dt {
+  color: #776e80;
+}
+
+.app-shell[data-theme="light"] .stitch-topbar__kpi dd {
+  color: #211c29;
+}
+
+.app-shell[data-theme="light"] .stitch-topbar__kpi--alert {
+  border-color: #efb9bf;
+  background: #fff0f1;
+}
+
+.app-shell[data-theme="light"] .stitch-topbar__kpi--alert dt,
+.app-shell[data-theme="light"] .stitch-topbar__kpi--alert dd {
+  color: #a52232;
+}
+
+@media (max-width: 1150px) {
+  .stitch-topbar__kpis {
+    gap: 4px;
+  }
+
+  .stitch-topbar__kpi {
+    gap: 4px;
+    padding-inline: 6px;
+  }
+}
+
+@media (max-width: 900px) {
+  .stitch-topbar__kpis {
+    order: 3;
+    flex: 1 0 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .stitch-topbar__kpis {
+    gap: 3px;
+  }
+
+  .stitch-topbar__kpi {
+    gap: 3px;
+    padding: 4px 5px;
+  }
+
+  .stitch-topbar__kpi dt {
+    font-size: 8px;
+  }
+
+  .stitch-topbar__kpi dd {
+    font-size: 10px;
+  }
+}

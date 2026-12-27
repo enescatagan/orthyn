@@ -21,6 +21,7 @@ export interface ArchitectureNodeData extends Record<string, unknown> {
 export interface ArchitectureEdgeData extends Record<string, unknown> {
   architectureEdge: ArchitectureEdge
   violation: boolean
+  cycle: boolean
   violationLabel?: string
 }
 
@@ -37,10 +38,27 @@ export function createGraphLayout(
   const visibleIds = new Set(visibleNodes.map((node) => node.id))
   const cycleIds = new Set(snapshot.cycles.flat())
   const violationByPair = new Map<string, string>()
+  const cycleEdgePairs = new Set<string>()
 
   for (const violation of snapshot.violations) {
     if (violation.source_id && violation.target_id) {
       violationByPair.set(`${violation.source_id}::${violation.target_id}`, violation.rule_id)
+    }
+  }
+
+  for (const cycle of snapshot.cycles) {
+    const cycleNodes =
+      cycle.length > 2 && cycle[0] === cycle[cycle.length - 1]
+        ? cycle.slice(0, -1)
+        : cycle
+
+    if (cycleNodes.length < 2) continue
+
+    for (let index = 0; index < cycleNodes.length; index += 1) {
+      const sourceId = cycleNodes[index]
+      const targetId = cycleNodes[(index + 1) % cycleNodes.length]
+
+      cycleEdgePairs.add(`${sourceId}::${targetId}`)
     }
   }
 
@@ -109,23 +127,40 @@ export function createGraphLayout(
   })
 
   const edges = visibleEdges.map((edge, index) => {
-    const ruleId = violationByPair.get(`${edge.source_id}::${edge.target_id}`)
+    const pairKey = `${edge.source_id}::${edge.target_id}`
+    const ruleId = violationByPair.get(pairKey)
+    const isCycleEdge = cycleEdgePairs.has(pairKey)
+    const isViolation = Boolean(ruleId)
+    const edgeColor = isViolation
+      ? '#fb7185'
+      : isCycleEdge
+        ? '#fbbf24'
+        : '#65718a'
+
     return {
       id: `${edge.source_id}-${edge.target_id}-${edge.relation_type}-${index}`,
       source: edge.source_id,
       target: edge.target_id,
       type: 'smoothstep',
-      animated: Boolean(ruleId),
-      markerEnd: { type: 'arrowclosed' as const, color: ruleId ? '#fb7185' : '#65718a' },
-      style: {
-        stroke: ruleId ? '#fb7185' : '#65718a',
-        strokeWidth: ruleId ? 2.5 : 1.35,
-        strokeDasharray: ruleId ? '7 5' : undefined,
+      animated: isViolation || isCycleEdge,
+      markerEnd: {
+        type: 'arrowclosed' as const,
+        color: edgeColor,
       },
-      label: ruleId ? ruleId : undefined,
+      style: {
+        stroke: edgeColor,
+        strokeWidth: isViolation ? 2.5 : isCycleEdge ? 2.25 : 1.35,
+        strokeDasharray: isViolation ? '7 5' : isCycleEdge ? '5 4' : undefined,
+      },
+      label: ruleId,
       labelStyle: { fill: '#fecdd3', fontSize: 10, fontWeight: 700 },
       labelBgStyle: { fill: '#321b28', fillOpacity: 0.92 },
-      data: { architectureEdge: edge, violation: Boolean(ruleId), violationLabel: ruleId },
+      data: {
+        architectureEdge: edge,
+        violation: isViolation,
+        cycle: isCycleEdge,
+        violationLabel: ruleId,
+      },
     }
   })
 

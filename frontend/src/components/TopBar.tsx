@@ -16,12 +16,13 @@ interface TopBarProps {
 }
 
 export function TopBar({
+  snapshot,
   scanning,
   activePage,
-  onNavigate,
   leftSidebarOpen,
   rightSidebarOpen,
   theme,
+  onNavigate,
   onToggleLeftSidebar,
   onToggleRightSidebar,
   onToggleTheme,
@@ -111,6 +112,34 @@ export function TopBar({
           </a>
         </nav>
       </div>
+
+      <dl className="stitch-topbar__kpis" aria-label="Architecture summary">
+        <div className="stitch-topbar__kpi">
+          <dt>Nodes</dt>
+          <dd>{snapshot.summary.node_count}</dd>
+        </div>
+
+        <div className="stitch-topbar__kpi">
+          <dt>Edges</dt>
+          <dd>{snapshot.summary.edge_count}</dd>
+        </div>
+
+        <div
+          className={`stitch-topbar__kpi${
+            snapshot.summary.violation_count > 0
+              ? ' stitch-topbar__kpi--alert'
+              : ''
+          }`}
+        >
+          <dt>Violations</dt>
+          <dd>{snapshot.summary.violation_count}</dd>
+        </div>
+
+        <div className="stitch-topbar__kpi">
+          <dt>Cycles</dt>
+          <dd>{snapshot.summary.cycle_count}</dd>
+        </div>
+      </dl>
 
       <div className="stitch-topbar__actions">
         <span className="stitch-topbar__demo">DEMO SNAPSHOT</span>
